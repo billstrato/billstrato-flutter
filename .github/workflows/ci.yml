@@ -1,0 +1,35 @@
+# CI for the public billstrato-flutter repository (this folder becomes the repository root).
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  dart:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: billstrato
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: stable
+      - run: dart pub get
+      - run: dart format --output=none --set-exit-if-changed --line-length 200 lib test
+      - run: dart analyze --fatal-infos
+      - run: dart test --exclude-tags integration
+      - run: dart pub publish --dry-run
+  flutter:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: billstrato_flutter
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test

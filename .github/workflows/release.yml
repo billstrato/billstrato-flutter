@@ -1,0 +1,47 @@
+# Two packages, two tag patterns: billstrato-vX.Y.Z publishes the Dart core,
+# billstrato_flutter-vX.Y.Z the Flutter package. pub.dev automated publishing uses GitHub's OIDC token.
+# One-time setup on pub.dev, per package (Admin -> Automated publishing -> GitHub Actions):
+# repository "billstrato/billstrato-flutter", tag pattern "billstrato-v{{version}}" resp.
+# "billstrato_flutter-v{{version}}", environment "pub.dev".
+# pub.dev only allows this for a package that exists: publish 0.1.0 of both once by hand
+# (core first: dart pub publish, then flutter pub publish).
+name: release
+on:
+  push:
+    tags: ["billstrato-v*", "billstrato_flutter-v*"]
+jobs:
+  core:
+    if: startsWith(github.ref_name, 'billstrato-v')
+    runs-on: ubuntu-latest
+    environment: pub.dev
+    permissions:
+      id-token: write
+    defaults:
+      run:
+        working-directory: billstrato
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+      - run: dart pub get
+      - run: dart test --exclude-tags integration
+      - run: dart pub publish --force
+  flutter:
+    if: startsWith(github.ref_name, 'billstrato_flutter-v')
+    runs-on: ubuntu-latest
+    environment: pub.dev
+    permissions:
+      id-token: write
+    defaults:
+      run:
+        working-directory: billstrato_flutter
+    steps:
+      - uses: actions/checkout@v4
+      # setup-dart writes the OIDC credentials that flutter pub publish uses.
+      - uses: dart-lang/setup-dart@v1
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      # Publish against the released core, not the path override used for development.
+      - run: rm -f pubspec_overrides.yaml && flutter pub get
+      - run: flutter test
+      - run: flutter pub publish --force

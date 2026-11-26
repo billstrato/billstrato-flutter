@@ -1,0 +1,4 @@
+# Local development in the Billstrato repository: use the core next door. Not published (see .pubignore).
+dependency_overrides:
+  billstrato:
+    path: ../billstrato

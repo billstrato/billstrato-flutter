@@ -1,0 +1,4 @@
+tags:
+  integration:
+    # Needs a running API: BILLSTRATO_TEST_ENV=path/to/.test-env.json dart test --tags integration
+    timeout: 2x

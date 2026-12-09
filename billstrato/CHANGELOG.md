@@ -1,3 +1,10 @@
+## Unreleased
+
+- `BillstratoServer.grant` takes `startsAt` and `expiresAt` (scheduled and fixed-end grants).
+- `BillstratoServer.customerGrants`, `updateGrant`, `revokeGrant`; comps: `createComp`, `updateComp`, `revokeComp`; credit grants: `createCreditGrant`, `updateCreditGrant`, `revokeCreditGrant`.
+- `adjustCredits` / `addCredits` take `expiresAt`: added credits lapse then. `CustomerInfo.expiringCredits`.
+- Event type `credits.expired`; event helpers `entitlement`, `delta`, `balance`, `lotId`, `grantId`, `expiresAt`.
+
 ## 0.1.0
 
 - First release.

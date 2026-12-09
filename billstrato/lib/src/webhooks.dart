@@ -46,6 +46,18 @@ class BillstratoEvent {
 
   /// `subscription.action_required`: where the customer confirms the payment (3-D Secure).
   String? get hostedInvoiceUrl => data['hosted_invoice_url'] as String?;
+
+  /// `credits.*`: the entitlement, the change (negative for `credits.expired`) and the balance after it.
+  String? get entitlement => data['entitlement'] as String?;
+  int? get delta => (data['delta'] as num?)?.toInt();
+  int? get balance => (data['balance'] as num?)?.toInt();
+
+  /// `credits.expired`: the booking whose rest lapsed.
+  String? get lotId => data['lot_id'] as String?;
+
+  /// `credits.granted` from a comp or credit grant (reason `grant`): its id, and when these credits lapse.
+  String? get grantId => data['grant_id'] as String?;
+  DateTime? get expiresAt => data['expires_at'] is String ? DateTime.tryParse(data['expires_at'] as String) : null;
 }
 
 /// Every event type Billstrato sends.
@@ -73,6 +85,8 @@ const eventTypes = <String>[
   'subscription.paused',
   'subscription.resumed',
   'subscription.product_changed',
+  'subscription.change_scheduled',
+  'subscription.change_canceled',
   'subscription.replaced',
   'subscription.duplicate',
   'subscription.expired',
@@ -104,6 +118,7 @@ const eventTypes = <String>[
   'credits.granted',
   'credits.consumed',
   'credits.deducted',
+  'credits.expired',
   'checkout.completed',
   'checkout.processing',
   'checkout.expired',

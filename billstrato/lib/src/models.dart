@@ -85,6 +85,9 @@ class CustomerInfo {
   final String? referralCode;
   final Map<String, Entitlement> entitlements;
   final Map<String, int> credits;
+
+  /// Credits that lapse, earliest first: `{entitlement, amount, expires_at, lot_id}`.
+  final List<Map<String, Object?>> expiringCredits;
   final List<Subscription> subscriptions;
   final List<Map<String, Object?>> orders;
   final DateTime? generatedAt;
@@ -97,6 +100,7 @@ class CustomerInfo {
         referralCode = _map(j['customer'])['referral_code'] as String?,
         entitlements = {for (final e in _map(j['entitlements']).entries) e.key: Entitlement.fromJson(_map(e.value))},
         credits = {for (final e in _map(j['credits']).entries) e.key: _int(e.value)},
+        expiringCredits = _list(j['expiring_credits']),
         subscriptions = [for (final s in _list(j['subscriptions'])) Subscription.fromJson(s)],
         orders = _list(j['orders']),
         generatedAt = _date(j['generated_at']),

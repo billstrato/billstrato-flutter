@@ -1,17 +1,18 @@
-# Two packages, two tag patterns: billstrato-vX.Y.Z publishes the Dart core,
-# billstrato_flutter-vX.Y.Z the Flutter package. pub.dev automated publishing uses GitHub's OIDC token.
+# A tag vX.Y.Z publishes both packages in the same version: first the Dart core billstrato,
+# then billstrato_flutter against that core. The Billstrato monorepo creates the tag after a
+# deploy (its scripts/sync_sdk.sh --release). pub.dev automated publishing uses GitHub's OIDC
+# token, no secret is stored here.
 # One-time setup on pub.dev, per package (Admin -> Automated publishing -> GitHub Actions):
-# repository "billstrato/billstrato-flutter", tag pattern "billstrato-v{{version}}" resp.
-# "billstrato_flutter-v{{version}}", environment "pub.dev".
+# repository "billstrato/billstrato-flutter", tag pattern "v{{version}}", environment "pub.dev".
 # pub.dev only allows this for a package that exists: publish 0.1.0 of both once by hand
-# (core first: dart pub publish, then flutter pub publish).
+# (core first: dart pub publish, then flutter pub publish without pubspec_overrides.yaml).
+# A version that is on pub.dev already is skipped, so the workflow can run again.
 name: release
 on:
   push:
-    tags: ["billstrato-v*", "billstrato_flutter-v*"]
+    tags: ["v*"]
 jobs:
   core:
-    if: startsWith(github.ref_name, 'billstrato-v')
     runs-on: ubuntu-latest
     environment: pub.dev
     permissions:
@@ -22,11 +23,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dart-lang/setup-dart@v1
+      - name: The tag matches the version
+        run: |
+          test "v$(sed -n 's/^version: //p' pubspec.yaml)" = "$GITHUB_REF_NAME"
+      - name: Already on pub.dev?
+        id: published
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          if curl -fsS "https://pub.dev/api/packages/billstrato/versions/$v" >/dev/null 2>&1; then echo "yes=true" >> "$GITHUB_OUTPUT"; fi
       - run: dart pub get
       - run: dart test --exclude-tags integration
-      - run: dart pub publish --force
+      - if: steps.published.outputs.yes != 'true'
+        run: dart pub publish --force
   flutter:
-    if: startsWith(github.ref_name, 'billstrato_flutter-v')
+    needs: core
     runs-on: ubuntu-latest
     environment: pub.dev
     permissions:
@@ -42,7 +52,21 @@ jobs:
         with:
           channel: stable
           flutter-version: 3.41.6
-      # Publish against the released core, not the path override used for development.
-      - run: rm -f pubspec_overrides.yaml && flutter pub get
+      - name: The tag matches the version
+        run: |
+          test "v$(sed -n 's/^version: //p' pubspec.yaml)" = "$GITHUB_REF_NAME"
+      - name: Already on pub.dev?
+        id: published
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          if curl -fsS "https://pub.dev/api/packages/billstrato_flutter/versions/$v" >/dev/null 2>&1; then echo "yes=true" >> "$GITHUB_OUTPUT"; fi
+      # Against the released core, not the path override used for development. pub.dev may
+      # need a moment before the core published by the job above resolves.
+      - name: Get dependencies
+        run: |
+          rm -f pubspec_overrides.yaml
+          for i in $(seq 1 20); do flutter pub get && exit 0; sleep 30; done
+          exit 1
       - run: flutter test
-      - run: flutter pub publish --force
+      - if: steps.published.outputs.yes != 'true'
+        run: flutter pub publish --force

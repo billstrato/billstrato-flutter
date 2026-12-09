@@ -91,6 +91,47 @@ void main() {
       await expectLater(BillstratoServer('sk_test_x', options: BillstratoOptions(httpClient: g.client)).simulate('x'), throwsA(isA<BillstratoException>()));
       expect(g.seen.length, 1);
     });
+
+    test('sends grant periods, comps and credit grants', () async {
+      final f = fake([
+        ok({
+          'result': {'id': 'g1', 'entitlement': 'pro', 'status': 'scheduled'}
+        }),
+        ok({
+          'result': {'id': 'c1', 'product': 'pro_monthly'}
+        }),
+        ok({
+          'result': {'id': 'cg1', 'mode': 'top_up'}
+        }),
+        ok({
+          'result': {'id': 'cg1', 'entitlement': 'coins', 'revoked': true}
+        }),
+        ok({
+          'result': {'customer': {'id': 'c', 'app_user_id': 'u'}, 'grants': [], 'comps': [], 'credit_grants': [], 'expiring_credits': []}
+        }),
+        ok({
+          'result': {'entitlement': 'coins', 'balance': 10, 'replayed': false}
+        }),
+      ]);
+      final b = BillstratoServer('sk_test_x', options: BillstratoOptions(httpClient: f.client));
+      final g = await b.grant('u', 'pro', startsAt: DateTime.utc(2027, 1, 1), expiresAt: DateTime.utc(2027, 2, 1));
+      expect(g['status'], 'scheduled');
+      expect(jsonDecode(f.seen[0].body), {'app_user_id': 'u', 'entitlement': 'pro', 'starts_at': '2027-01-01T00:00:00.000Z', 'expires_at': '2027-02-01T00:00:00.000Z'});
+      expect(f.seen[0].headers['Idempotency-Key'], isNotNull);
+      await b.createComp('u', product: 'pro_monthly');
+      expect(f.seen[1].url.path, endsWith('/customers/comps/create'));
+      expect(f.seen[1].headers['Idempotency-Key'], isNotNull);
+      expect(jsonDecode(f.seen[1].body), {'app_user_id': 'u', 'product': 'pro_monthly'});
+      await b.createCreditGrant('u', 'coins', 100, interval: 'month', mode: 'top_up', expiresAfter: 'period');
+      expect(jsonDecode(f.seen[2].body), {'app_user_id': 'u', 'entitlement': 'coins', 'amount': 100, 'interval': 'month', 'mode': 'top_up', 'expires_after': 'period'});
+      expect((await b.revokeCreditGrant('cg1'))['revoked'], isTrue);
+      expect(jsonDecode(f.seen[3].body), {'credit_grant_uuid': 'cg1'});
+      await b.customerGrants('u');
+      expect(f.seen[4].url.query, 'app_user_id=u');
+      await b.addCredits('u', 'coins', 10, idempotencyKey: 'bonus-1', expiresAt: DateTime.utc(2027, 3, 1));
+      expect(jsonDecode(f.seen[5].body)['expires_at'], '2027-03-01T00:00:00.000Z');
+      expect(() => b.createComp('u'), throwsArgumentError);
+    });
   });
 
   group('app client', () {
@@ -207,6 +248,23 @@ void main() {
       expect(code(() => verifySignature(utf8.encode('$body '), header, ['whsec_test'], now: now)), 'signature_mismatch');
       expect(code(() => verifySignature(utf8.encode(body), header, ['whsec_test'], now: now.add(const Duration(minutes: 6)))), 'signature_expired');
       expect(code(() => verifySignature(utf8.encode(body), null, ['whsec_test'], now: now)), 'signature_missing');
+    });
+
+    test('credits.expired', () {
+      expect(eventTypes, contains('credits.expired'));
+      final ev = BillstratoEvent.fromJson({
+        'id': 'e',
+        'type': 'credits.expired',
+        'data': {
+          'customer': {'id': 'c', 'app_user_id': 'u'},
+          'entitlement': 'coins',
+          'delta': -5,
+          'balance': 10,
+          'reason': 'expired',
+          'lot_id': 'l1'
+        }
+      });
+      expect([ev.entitlement, ev.delta, ev.balance, ev.lotId], ['coins', -5, 10, 'l1']);
     });
   });
 }

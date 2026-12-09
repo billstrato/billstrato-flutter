@@ -22,18 +22,13 @@ cd ../billstrato_flutter && flutter pub get && flutter test
 
 ## Releasing
 
-Each package has its own tag pattern:
-
-1. Update `version` in the package's `pubspec.yaml`, `sdkVersion` in `billstrato/lib/src/transport.dart` (core only) and the package's `CHANGELOG.md`.
-2. Tag and push: `git tag billstrato-v0.1.0` for the core, `git tag billstrato_flutter-v0.1.0` for the Flutter package. Release the core first when the Flutter package needs its new version.
-3. The `release` workflow tests and publishes through pub.dev's GitHub OIDC (no token).
+Both packages are released together, in the same version, by the Billstrato monorepo, which this repository mirrors: after each deploy of the API, a change gets the next version (both `pubspec.yaml`, `sdkVersion` in `billstrato/lib/src/transport.dart`, the Flutter package's dependency on the core and both `CHANGELOG.md` are updated in the release commit) and the tag `vX.Y.Z`. The `release` workflow tests and publishes the core, then the Flutter package against it, through pub.dev's GitHub OIDC (no token). A version that is on pub.dev already is skipped.
 
 One-time setup:
 
-- Create a verified publisher on pub.dev (e.g. `billstrato.com`, verified through Google Search Console).
-- Publish 0.1.0 of both by hand once (pub.dev allows automated publishing only for existing packages): `cd billstrato && dart pub publish`, then `cd ../billstrato_flutter && rm pubspec_overrides.yaml && flutter pub publish` (restore the file afterwards). Move both to the verified publisher.
-- On pub.dev, per package: *Admin → Automated publishing → Enable publishing from GitHub Actions*, repository `billstrato/billstrato-flutter`, tag pattern `billstrato-v{{version}}` resp. `billstrato_flutter-v{{version}}`, environment `pub.dev`.
-- In this GitHub repository: *Settings → Environments → New environment* `pub.dev`.
+- Optionally a verified publisher on pub.dev (e.g. `billstrato.com`, verified through Google Search Console).
+- Publish 0.1.0 of both by hand once from the tag `v0.1.0` (pub.dev allows automated publishing only for existing packages): `cd billstrato && dart pub publish`, then `cd ../billstrato_flutter && rm pubspec_overrides.yaml && flutter pub publish` (restore the file afterwards). Move both to the verified publisher.
+- On pub.dev, per package: *Admin → Automated publishing → Enable publishing from GitHub Actions*, repository `billstrato/billstrato-flutter`, tag pattern `v{{version}}`, require the environment `pub.dev`.
 
 ## License
 

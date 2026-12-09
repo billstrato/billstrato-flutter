@@ -43,7 +43,15 @@ final session = await billstrato.createSession(userId); // hand session.token to
 if (await billstrato.hasEntitlement(userId, 'pro')) { ... }
 await billstrato.consumeCredits(userId, 'coins', 5, idempotencyKey: 'render-${render.id}');
 final link = await billstrato.manageLink(userId, returnUrl: 'https://app.example/account');
+
+// Free access and credits: one entitlement for January, a whole product, 100 coins a month that lapse
+await billstrato.grant(userId, 'pro', startsAt: DateTime.utc(2027, 1, 1), expiresAt: DateTime.utc(2027, 2, 1));
+await billstrato.createComp(userId, product: 'pro_monthly');
+await billstrato.createCreditGrant(userId, 'coins', 100, interval: 'month', expiresAfter: 'period');
+final given = await billstrato.customerGrants(userId); // grants, comps, credit grants, expiring credits
 ```
+
+`updateGrant`/`revokeGrant`, `updateComp`/`revokeComp` and `updateCreditGrant`/`revokeCreditGrant` change or end them; `addCredits(..., expiresAt:)` books credits that lapse.
 
 Anything else: `billstrato.request('POST', '/catalog/products/upsert', body: {...}, retrySafe: true)`. The full API is at https://billstrato.com/docs/api.
 
@@ -58,7 +66,7 @@ Pass the raw body bytes. The same event may arrive twice: remember `event.id`. D
 
 ## Errors and retries
 
-Every failure is a `BillstratoException` with a stable `code` without the `billstrato.` prefix and helpers (`isNotFound`, `isConflict`, `isPaymentRequired`, `isNetwork` ...). Reads and calls that are safe to repeat are retried twice with backoff and `Retry-After`; checkouts and grants carry an idempotency key that stays the same across retries.
+Every failure is a `BillstratoException` with a stable `code` without the `billstrato.` prefix and helpers (`isNotFound`, `isConflict`, `isPaymentRequired`, `isNetwork` ...). Reads and calls that are safe to repeat are retried twice with backoff and `Retry-After`; checkouts, grants, comps and credit grants carry an idempotency key that stays the same across retries.
 
 ## Development
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2 (2026-12-09)
+
+- An example (`example/billstrato_example.dart`): a backend that registers a user, creates a customer session, checks an entitlement and spends credits.
+
 ## 0.1.1 (2026-12-09)
 
 - Maintenance release.

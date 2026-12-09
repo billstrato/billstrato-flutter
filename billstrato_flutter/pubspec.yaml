@@ -1,6 +1,6 @@
 name: billstrato_flutter
-description: Billstrato for Flutter. App Store and Google Play purchases through in_app_purchase, restore, offer codes, Google offers, entitlement widgets, web checkout and subscription management.
-version: 0.1.1
+description: Billstrato for Flutter. App Store and Google Play purchases, offer codes, entitlement widgets, web checkout and subscription management.
+version: 0.1.2
 homepage: https://billstrato.com/docs/sdks
 repository: https://github.com/billstrato/billstrato-flutter
 issue_tracker: https://github.com/billstrato/billstrato-flutter/issues
@@ -10,6 +10,12 @@ topics:
   - in-app-purchase
   - paywall
 
+# Store purchases run through in_app_purchase: Android, iOS and macOS.
+platforms:
+  android:
+  ios:
+  macos:
+
 environment:
   sdk: ">=3.3.0 <4.0.0"
   flutter: ">=3.19.0"
@@ -17,10 +23,10 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  billstrato: ^0.1.1
+  billstrato: ^0.1.2
   in_app_purchase: ^3.2.0
-  in_app_purchase_android: ^0.4.0
-  in_app_purchase_storekit: ^0.4.0
+  in_app_purchase_android: ">=0.4.0+2 <0.6.0"
+  in_app_purchase_storekit: ^0.4.1
   url_launcher: ^6.3.0
   shared_preferences: ^2.3.0
 

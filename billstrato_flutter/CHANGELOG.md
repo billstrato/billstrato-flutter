@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2 (2026-12-09)
+
+- Supports in_app_purchase_android 0.5 (Google Play Billing Library 8) as well as 0.4.
+- Needs in_app_purchase_storekit 0.4.1 or later (StoreKit 2 promotional offers) and in_app_purchase_android 0.4.0+2 or later (Google Play offer tokens); earlier versions never worked.
+- Declares its platforms: Android, iOS and macOS.
+
 ## 0.1.1 (2026-12-09)
 
 - Maintenance release.

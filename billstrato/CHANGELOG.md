@@ -1,9 +1,4 @@
-## Unreleased
-
-- `BillstratoServer.grant` takes `startsAt` and `expiresAt` (scheduled and fixed-end grants).
-- `BillstratoServer.customerGrants`, `updateGrant`, `revokeGrant`; comps: `createComp`, `updateComp`, `revokeComp`; credit grants: `createCreditGrant`, `updateCreditGrant`, `revokeCreditGrant`.
-- `adjustCredits` / `addCredits` take `expiresAt`: added credits lapse then. `CustomerInfo.expiringCredits`.
-- Event type `credits.expired`; event helpers `entitlement`, `delta`, `balance`, `lotId`, `grantId`, `expiresAt`.
+# Changelog
 
 ## 0.1.0
 
@@ -15,3 +10,7 @@
 - `ManageLink.cancelUrl` / `withdrawUrl`: personal one-click cancellation and withdrawal pages.
 - `BillstratoServer.decidePriceChange` and `ready`.
 - `eventTypes` and event helpers `productIdentifier`, `consentUrl`, `hostedInvoiceUrl`.
+- `BillstratoServer.grant` takes `startsAt` and `expiresAt` (scheduled and fixed-end grants).
+- `BillstratoServer.customerGrants`, `updateGrant`, `revokeGrant`; comps: `createComp`, `updateComp`, `revokeComp`; credit grants: `createCreditGrant`, `updateCreditGrant`, `revokeCreditGrant`.
+- `adjustCredits` / `addCredits` take `expiresAt`: added credits lapse then. `CustomerInfo.expiringCredits`.
+- Event type `credits.expired`; event helpers `entitlement`, `delta`, `balance`, `lotId`, `grantId`, `expiresAt`.

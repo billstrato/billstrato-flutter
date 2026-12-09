@@ -12,9 +12,11 @@ jobs:
         working-directory: billstrato
     steps:
       - uses: actions/checkout@v4
+      # The Dart of Flutter 3.41.6 (the flutter job below), pinned: dart format may change its
+      # style between releases, and the check must agree with the formatter used to write the code.
       - uses: dart-lang/setup-dart@v1
         with:
-          sdk: stable
+          sdk: 3.11.4
       - run: dart pub get
       - run: dart format --output=none --set-exit-if-changed --line-length 200 lib test
       - run: dart analyze --fatal-infos

@@ -1,3 +1,9 @@
+# Changelog
+
+## 0.1.1 (2026-12-09)
+
+- Maintenance release.
+
 ## 0.1.0
 
 - First release.

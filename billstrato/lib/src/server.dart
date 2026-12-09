@@ -60,12 +60,11 @@ class BillstratoServer {
   Future<Map<String, Object?>> customerGrants(String appUserId) => _t.request('GET', '/customers/grants', query: {'app_user_id': appUserId});
 
   /// Changes the end or the note of one manual or referral grant. An [expiresAt] in the past ends it now.
-  Future<Map<String, Object?>> updateGrant(String grantId, {DateTime? expiresAt, bool untilRevoked = false, String? note}) => _t.request('POST', '/customers/grants/update',
-      body: {'grant_uuid': grantId, 'expires_at': _ts(expiresAt), 'until_revoked': untilRevoked ? true : null, 'note': note}, retrySafe: true);
+  Future<Map<String, Object?>> updateGrant(String grantId, {DateTime? expiresAt, bool untilRevoked = false, String? note}) =>
+      _t.request('POST', '/customers/grants/update', body: {'grant_uuid': grantId, 'expires_at': _ts(expiresAt), 'until_revoked': untilRevoked ? true : null, 'note': note}, retrySafe: true);
 
   /// Ends one manual or referral grant now.
-  Future<Map<String, Object?>> revokeGrant(String grantId, {String? reason}) =>
-      _t.request('POST', '/customers/grants/revoke', body: {'grant_uuid': grantId, 'reason': reason}, retrySafe: true);
+  Future<Map<String, Object?>> revokeGrant(String grantId, {String? reason}) => _t.request('POST', '/customers/grants/revoke', body: {'grant_uuid': grantId, 'reason': reason}, retrySafe: true);
 
   /// Gives a catalogue product for free (by [product] identifier or [priceId]): its feature entitlements, and its
   /// credits each period like a subscription. Until revoked unless [expiresAt] or [days].
@@ -76,12 +75,11 @@ class BillstratoServer {
   }
 
   /// Changes the end or the note of a comp and all its grants.
-  Future<Map<String, Object?>> updateComp(String compId, {DateTime? expiresAt, bool untilRevoked = false, String? note}) => _t.request('POST', '/customers/comps/update',
-      body: {'comp_uuid': compId, 'expires_at': _ts(expiresAt), 'until_revoked': untilRevoked ? true : null, 'note': note}, retrySafe: true);
+  Future<Map<String, Object?>> updateComp(String compId, {DateTime? expiresAt, bool untilRevoked = false, String? note}) =>
+      _t.request('POST', '/customers/comps/update', body: {'comp_uuid': compId, 'expires_at': _ts(expiresAt), 'until_revoked': untilRevoked ? true : null, 'note': note}, retrySafe: true);
 
   /// Ends all grants of a comp now and stops its refills. Credits already booked stay.
-  Future<Map<String, Object?>> revokeComp(String compId, {String? reason}) =>
-      _t.request('POST', '/customers/comps/revoke', body: {'comp_uuid': compId, 'reason': reason}, retrySafe: true);
+  Future<Map<String, Object?>> revokeComp(String compId, {String? reason}) => _t.request('POST', '/customers/comps/revoke', body: {'comp_uuid': compId, 'reason': reason}, retrySafe: true);
 
   /// Books credits automatically. [interval]: once (default), day, week, month, year. [mode]: add (default) or top_up.
   /// [expiresAfter] (`period`, `30d`, `2w`, `3m`, `1y`) or [expiresAt] lets bookings lapse.

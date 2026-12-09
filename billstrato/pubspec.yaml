@@ -1,6 +1,6 @@
 name: billstrato
 description: Billstrato for Dart. One billing layer for Stripe, PayPal, Mollie, Klarna, the App Store and Google Play. Pure Dart core for apps and servers; Flutter store purchases live in billstrato_flutter.
-version: 0.1.0
+version: 0.1.1
 homepage: https://billstrato.com/docs/sdks
 repository: https://github.com/billstrato/billstrato-flutter
 issue_tracker: https://github.com/billstrato/billstrato-flutter/issues

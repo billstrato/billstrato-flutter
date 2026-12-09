@@ -107,7 +107,13 @@ void main() {
           'result': {'id': 'cg1', 'entitlement': 'coins', 'revoked': true}
         }),
         ok({
-          'result': {'customer': {'id': 'c', 'app_user_id': 'u'}, 'grants': [], 'comps': [], 'credit_grants': [], 'expiring_credits': []}
+          'result': {
+            'customer': {'id': 'c', 'app_user_id': 'u'},
+            'grants': [],
+            'comps': [],
+            'credit_grants': [],
+            'expiring_credits': []
+          }
         }),
         ok({
           'result': {'entitlement': 'coins', 'balance': 10, 'replayed': false}

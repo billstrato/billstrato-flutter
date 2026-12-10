@@ -1,6 +1,6 @@
 name: billstrato_flutter
 description: Billstrato for Flutter. App Store and Google Play purchases, offer codes, entitlement widgets, web checkout and subscription management.
-version: 0.1.2
+version: 0.1.3
 homepage: https://billstrato.com/docs/sdks
 repository: https://github.com/billstrato/billstrato-flutter
 issue_tracker: https://github.com/billstrato/billstrato-flutter/issues
@@ -23,7 +23,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  billstrato: ^0.1.2
+  billstrato: ^0.1.3
   in_app_purchase: ^3.2.0
   in_app_purchase_android: ">=0.4.0+2 <0.6.0"
   in_app_purchase_storekit: ^0.4.1

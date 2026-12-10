@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3 (2026-12-10)
+
+- Maintenance release.
+
 ## 0.1.2 (2026-12-09)
 
 - Supports in_app_purchase_android 0.5 (Google Play Billing Library 8) as well as 0.4.

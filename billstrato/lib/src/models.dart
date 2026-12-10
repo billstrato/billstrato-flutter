@@ -1,3 +1,5 @@
+import 'dart:collection';
+
 // Models for the Billstrato API. Money is an int in minor units (999 = 9.99). Every model keeps the
 // complete JSON in [raw], so fields newer than this SDK stay reachable.
 
@@ -88,6 +90,9 @@ class CustomerInfo {
 
   /// Credits that lapse, earliest first: `{entitlement, amount, expires_at, lot_id}`.
   final List<Map<String, Object?>> expiringCredits;
+
+  /// Charges that have a receipt or an invoice, for a "Download invoice" button.
+  final List<Receipt> receipts;
   final List<Subscription> subscriptions;
   final List<Map<String, Object?>> orders;
   final DateTime? generatedAt;
@@ -101,6 +106,7 @@ class CustomerInfo {
         entitlements = {for (final e in _map(j['entitlements']).entries) e.key: Entitlement.fromJson(_map(e.value))},
         credits = {for (final e in _map(j['credits']).entries) e.key: _int(e.value)},
         expiringCredits = _list(j['expiring_credits']),
+        receipts = [for (final r in _list(j['receipts'])) Receipt.fromJson(r)],
         subscriptions = [for (final s in _list(j['subscriptions'])) Subscription.fromJson(s)],
         orders = _list(j['orders']),
         generatedAt = _date(j['generated_at']),
@@ -375,3 +381,50 @@ class GoogleOffer extends ResolvedDiscount {
   final String basePlanId;
   const GoogleOffer(super.code, {required this.storeProductId, required this.offerId, required this.basePlanId});
 }
+
+/// The provider's documents of one charge. A link the provider does not have is null.
+class Receipt {
+  final String id;
+  final String provider;
+  final int amountMinor;
+  final String currency;
+  final String status;
+  final DateTime? occurredAt;
+  final String? receiptUrl;
+  final String? invoiceUrl;
+  final String? invoicePdf;
+  final Map<String, Object?> raw;
+
+  Receipt.fromJson(Map<String, Object?> j)
+      : id = _str(j['id']),
+        provider = _str(j['provider']),
+        amountMinor = _int(j['amount_minor']),
+        currency = _str(j['currency']),
+        status = _str(j['status']),
+        occurredAt = _date(j['occurred_at']),
+        receiptUrl = _link(j['receipt_url']),
+        invoiceUrl = _link(j['invoice_url']),
+        invoicePdf = _link(j['invoice_pdf']),
+        raw = j;
+}
+
+String? _link(Object? v) => v is String && v.isNotEmpty ? v : null;
+
+/// The outcome of a GDPR erasure. It also is the JSON answer itself.
+class EraseResult extends UnmodifiableMapView<String, Object?> {
+  EraseResult.fromJson(super.json);
+
+  bool get erased => this['erased'] == true;
+  String get customerId => _str(this['customer_id']);
+
+  /// Subscriptions that no longer renew.
+  List<ErasedSubscription> get renewalsStopped => _subscriptions('renewals_stopped');
+
+  /// Only the buyer can end these (App Store after a forced erasure). Tell them.
+  List<ErasedSubscription> get stillRenewing => _subscriptions('still_renewing');
+
+  List<ErasedSubscription> _subscriptions(String key) => [for (final s in _list(this[key])) (id: _str(s['id']), provider: _str(s['provider']))];
+}
+
+/// A subscription of an erased customer.
+typedef ErasedSubscription = ({String id, String provider});

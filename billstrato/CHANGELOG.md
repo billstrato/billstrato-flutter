@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.3 (2026-12-10)
+
+- `BillstratoServer.erase` answers `EraseResult` with `renewalsStopped` and `stillRenewing` (`id`, `provider`). It still is the JSON map.
+- `CustomerInfo.receipts`: links to the receipt, invoice and invoice PDF of each charge, for a "Download invoice" button.
+
 ## 0.1.2 (2026-12-09)
 
 - An example (`example/billstrato_example.dart`): a backend that registers a user, creates a customer session, checks an entitlement and spends credits.

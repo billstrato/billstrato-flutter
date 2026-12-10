@@ -159,7 +159,8 @@ class BillstratoServer {
       _t.request('POST', '/customers/alias', body: {'from_app_user_id': fromAppUserId, 'to_app_user_id': toAppUserId}, retrySafe: true);
 
   /// Erases personal data (GDPR Art. 17). Stops renewals at the provider first.
-  Future<Map<String, Object?>> erase(String appUserId, {bool force = false}) => _t.request('POST', '/customers/erase', body: {'app_user_id': appUserId, 'force': force}, retrySafe: true);
+  Future<EraseResult> erase(String appUserId, {bool force = false}) async =>
+      EraseResult.fromJson(await _t.request<Map<String, Object?>>('POST', '/customers/erase', body: {'app_user_id': appUserId, 'force': force}, retrySafe: true));
 
   /// Plays a sandbox scenario, e.g. `subscription_started`.
   Future<Map<String, Object?>> simulate(String scenario, {String? appUserId, String? productIdentifier, String? provider}) =>

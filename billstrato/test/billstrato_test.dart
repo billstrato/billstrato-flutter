@@ -44,6 +44,50 @@ void main() {
       expect(() => BillstratoServer('pk_test_x'), throwsArgumentError);
     });
 
+    test('erase names the subscriptions and stays a map', () async {
+      final f = fake([
+        ok({
+          'result': {
+            'erased': true,
+            'customer_id': 'c1',
+            'renewals_stopped': [
+              {'id': 's1', 'provider': 'stripe'}
+            ],
+            'still_renewing': [
+              {'id': 's2', 'provider': 'app_store'}
+            ],
+          }
+        })
+      ]);
+      final r = await BillstratoServer('sk_test_x', options: BillstratoOptions(httpClient: f.client)).erase('u', force: true);
+      expect(r.erased, isTrue);
+      expect(r.renewalsStopped.single, (id: 's1', provider: 'stripe'));
+      expect(r.stillRenewing.single.provider, 'app_store');
+      expect(r['customer_id'], 'c1');
+    });
+
+    test('customer info carries receipts', () {
+      final info = CustomerInfo.fromJson({
+        'customer': {'id': 'c'},
+        'receipts': [
+          {
+            'id': 't1',
+            'provider': 'stripe',
+            'amount_minor': 999,
+            'currency': 'EUR',
+            'status': 'succeeded',
+            'occurred_at': '2026-12-01T10:00:00Z',
+            'receipt_url': 'https://pay.example/r',
+            'invoice_url': '',
+            'invoice_pdf': ''
+          }
+        ],
+      });
+      expect(info.receipts.single.receiptUrl, 'https://pay.example/r');
+      expect(info.receipts.single.invoiceUrl, isNull);
+      expect(info.receipts.single.amountMinor, 999);
+    });
+
     test('sends the key, unwraps result, strips the code prefix', () async {
       final f = fake([
         ok(customer(pro: true)),

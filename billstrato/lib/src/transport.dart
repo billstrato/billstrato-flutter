@@ -7,7 +7,7 @@ import 'package:http/http.dart' as http;
 import 'errors.dart';
 
 const defaultBaseUrl = 'https://api.billstrato.com/api/v1';
-const sdkVersion = '0.1.3';
+const sdkVersion = '0.1.4';
 
 /// Settings shared by the app client and the server client.
 class BillstratoOptions {

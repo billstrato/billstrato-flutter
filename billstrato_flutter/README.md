@@ -54,6 +54,8 @@ final offering = paywall.current!; // the default offering, changeable in the co
 
 for (final package in offering.packages) {
   // package.product.name, package.amountMinor, package.currency, package.interval, package.trialDays
+  // customer.canBuy(package): false when the product is only for customers with another entitlement (a top-up for
+  // Pro). Do not offer it then: the App Store and Google Play would sell it anyway.
 }
 
 final result = await purchases.purchase(offering.packages.first);

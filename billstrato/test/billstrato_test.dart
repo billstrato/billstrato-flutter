@@ -267,9 +267,34 @@ void main() {
       final paywall = await c.getPaywall(platform: 'ios');
       expect(paywall.current!.packages.single.storeProductId('ios'), 'pro.monthly');
       expect(paywall.current!.packages.single.isSubscription, isTrue);
+      expect(paywall.current!.packages.single.product.requiresEntitlement, '');
       final d = await c.resolveDiscount('FRIENDS', platform: 'android');
       expect(d, isA<GoogleOffer>().having((g) => g.offerId, 'offerId', 'free-month'));
     });
+  });
+
+  test('a product can be for holders of an entitlement only', () {
+    Package pack(String? requires) => Package.fromJson({
+          'identifier': 'topup',
+          'price_id': 'p2',
+          'product': {'id': 'x', 'identifier': 'coins_500', 'name': '500 coins', 'kind': 'consumable', 'requires_entitlement': requires}
+        });
+    CustomerInfo customer(Map<String, Object?> entitlements) => CustomerInfo.fromJson({
+          'customer': {'id': 'c', 'app_user_id': 'u'},
+          'entitlements': entitlements
+        });
+    final free = customer({});
+    final pro = customer({
+      'pro': {'identifier': 'pro', 'active': true}
+    });
+    final lapsed = customer({
+      'pro': {'identifier': 'pro', 'active': false}
+    });
+    expect(free.canBuy(pack('pro')), isFalse);
+    expect(lapsed.canBuy(pack('pro')), isFalse);
+    expect(pro.canBuy(pack('pro')), isTrue);
+    expect(free.canBuy(pack('')), isTrue);
+    expect(free.canBuy(pack(null)), isTrue, reason: 'an API without the field');
   });
 
   group('webhooks', () {

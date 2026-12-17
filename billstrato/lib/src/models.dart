@@ -121,6 +121,11 @@ class CustomerInfo {
   /// The only check your app needs.
   bool hasEntitlement(String identifier) => activeEntitlement(identifier) != null;
 
+  /// Whether this customer may buy [package]: false when its product requires an entitlement they do not hold,
+  /// e.g. a credit top-up for Pro only. Offer the subscription instead. Check it before every App Store and Google
+  /// Play purchase, because the stores sell without asking; Billstrato's own checkout enforces it.
+  bool canBuy(Package package) => package.product.requiresEntitlement.isEmpty || hasEntitlement(package.product.requiresEntitlement);
+
   /// Credit balance, 0 if none.
   int creditsOf(String identifier) => credits[identifier] ?? 0;
 
@@ -141,13 +146,17 @@ class ProductSummary {
   /// subscription, consumable, non_consumable, physical.
   final String kind;
 
+  /// The entitlement a customer must hold to buy it, empty if everybody may. See [CustomerInfo.canBuy].
+  final String requiresEntitlement;
+
   ProductSummary.fromJson(Map<String, Object?> j)
       : id = _str(j['id']),
         identifier = _str(j['identifier']),
         name = _str(j['name']),
         description = _str(j['description']),
         imageUrl = _str(j['image_url']),
-        kind = _str(j['kind']);
+        kind = _str(j['kind']),
+        requiresEntitlement = _str(j['requires_entitlement']);
 }
 
 /// One price on the paywall.

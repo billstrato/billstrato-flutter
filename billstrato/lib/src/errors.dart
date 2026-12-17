@@ -47,7 +47,7 @@ class BillstratoException implements Exception {
   /// 404: not found in this project and environment.
   bool get isNotFound => status == 404;
 
-  /// 409: conflicts with the current state, e.g. `already_subscribed`.
+  /// 409: conflicts with the current state, e.g. `already_subscribed` or `entitlement_required_to_buy`.
   bool get isConflict => status == 409;
 
   /// 429: too many requests.

@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.5 (2026-12-29)
+
+- Fixed: Google Play subscriptions could not be bought, because the base plan was part of the product id asked for. `purchase` now also picks the base plan of the package.
+- Fixed: `purchase` never returned when the customer closed the Google Play sheet.
+- Fixed: buying a consumable on iOS stopped with an assertion error in debug builds.
+- `storeProducts` returns what the store charges this person, formatted by the store.
+- Google Play: a purchase of another base plan changes the running subscription instead of selling a second one (`playReplacement`, `replaces`).
+- `syncPending` delivers purchases that were paid while the app was closed, offline or without a signed-in customer. A paid purchase that never arrived is delivered when the customer buys the product again.
+- `results`: the outcome of every purchase, also of those the app did not start.
+- `restore` waits until every purchase has arrived, and throws when none could be restored.
+
 ## 0.1.4 (2026-12-17)
 
 - Maintenance release.

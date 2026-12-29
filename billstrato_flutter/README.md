@@ -52,8 +52,11 @@ Both rebuild when the entitlements change and when the app comes back to the for
 final paywall = await purchases.client.getPaywall(platform: purchases.platform);
 final offering = paywall.current!; // the default offering, changeable in the console without a release
 
+// What the store charges this person, formatted by the store: "11,99 €". Missing: the store does not sell it here.
+final products = await purchases.storeProducts(offering.packages);
+
 for (final package in offering.packages) {
-  // package.product.name, package.amountMinor, package.currency, package.interval, package.trialDays
+  // products[package.identifier]?.price, package.product.name, package.interval, package.trialDays
   // customer.canBuy(package): false when the product is only for customers with another entitlement (a top-up for
   // Pro). Do not offer it then: the App Store and Google Play would sell it anyway.
 }
@@ -67,16 +70,26 @@ switch (result.outcome) {
 }
 ```
 
-Prices are the store prices; packages need an App Store or Google Play product id (import or map them in the console). What happens on `purchase`:
+Show the price of `storeProducts` in an app, not `package.amountMinor`: the store charges in the customer's currency with their country's tax. Packages need an App Store or Google Play product id (import or map them in the console); a Google Play subscription is `product:base_plan`. What happens on `purchase`:
 
 1. The store sheet opens. On iOS the purchase carries the Billstrato customer id as `appAccountToken` (Android: `obfuscatedAccountId`), so it finds its customer even after a reinstall.
 2. The signed StoreKit 2 transaction or the Play purchase token goes to Billstrato, which verifies it with Apple or Google and unlocks the entitlements.
-3. Only then is the transaction finished in the store. If anything fails on the way, the store delivers it again on the next start.
+3. Only then is the transaction finished in the store. If anything fails on the way, the store keeps it. Call `purchases.syncPending()` after sign-in and when the app comes back to the foreground to deliver it; buying the product again delivers the paid purchase instead of selling it twice.
+
+`purchases.results` tells of every purchase, also of those the app did not start: a redeemed offer code, an approved Ask to Buy, a renewal.
+
+### Change the plan
+
+The App Store changes between plans of one subscription group by itself. On Google Play, `purchase` changes the running subscription when the package is another base plan of it, and Google credits what is left of the old plan. Choose another way with `playReplacement`, and pass `replaces` to change between two different subscription products:
+
+```dart
+await purchases.purchase(yearly, playReplacement: ReplacementMode.chargeFullPrice);
+```
 
 ### Restore
 
 ```dart
-final customer = await purchases.restore();
+final customer = await purchases.restore(); // throws when there were purchases and none could be restored
 ```
 
 ### Promotion codes

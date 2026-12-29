@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.5 (2026-12-29)
+
+- Maintenance release.
+
 ## 0.1.4 (2026-12-17)
 
 - Products for some customers only, e.g. credit top-ups for Pro: `ProductSummary.requiresEntitlement` and `CustomerInfo.canBuy(package)`. Anyone else gets `409 entitlement_required_to_buy` at the web checkout; check `canBuy` before a store purchase, because Apple and Google sell without asking.

@@ -93,6 +93,7 @@ const eventTypes = <String>[
   'subscription.revoked',
   'subscription.reactivated',
   'subscription.price_change_scheduled',
+  'subscription.price_change_reminder',
   'subscription.price_change_pending',
   'subscription.price_change_accepted',
   'subscription.price_change_declined',

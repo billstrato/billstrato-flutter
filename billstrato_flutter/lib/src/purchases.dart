@@ -220,21 +220,21 @@ class BillstratoPurchases {
   /// Everything the Google Play account owns in this app. Empty when Play cannot be reached.
   Future<List<GooglePlayPurchaseDetails>> _ownedPlayPurchases() async => (await _iap.getPlatformAddition<InAppPurchaseAndroidPlatformAddition>().queryPastPurchases()).pastPurchases;
 
-  /// What the store charges for [packages], by [Package.identifier]. Packages the store does not know (not
-  /// mapped, not approved yet, not sold in this country) are missing. Empty on the web.
-  Future<Map<String, StoreProduct>> storeProducts(Iterable<Package> packages) async {
+  /// What the store charges for [packages]. Packages the store does not know (not mapped, not approved yet, not
+  /// sold in this country) are missing. Empty on the web.
+  Future<Map<Package, StoreProduct>> storeProducts(Iterable<Package> packages) async {
     if (platform == 'web') return const {};
     final ids = {
       for (final p in packages)
-        if (p.storeProductId(platform) case final id?) p.identifier: _StoreId.parse(id, apple: _isApple)
+        if (p.storeProductId(platform) case final id?) p: _StoreId.parse(id, apple: _isApple)
     };
     if (ids.isEmpty) return const {};
     final response = await _iap.queryProductDetails({for (final id in ids.values) id.product});
     if (response.productDetails.isEmpty && response.error != null) throw StateError('The store did not answer: ${response.error!.message}');
     return {
-      for (final MapEntry(key: identifier, value: id) in ids.entries)
+      for (final MapEntry(key: package, value: id) in ids.entries)
         if (_regular(response.productDetails, id) case final details?)
-          identifier:
+          package:
               StoreProduct(productId: id.product, basePlanId: id.basePlan, title: details.title, price: details.price, rawPrice: details.rawPrice, currencyCode: details.currencyCode, details: details)
     };
   }
@@ -262,9 +262,10 @@ class BillstratoPurchases {
   /// promotional offer. Apple offer codes are redeemed with [redeemOfferCode] instead.
   ///
   /// Google Play: a customer who has another base plan of the same subscription changes it, and never pays for
-  /// both. [playReplacement] says how; without it Google credits what is left of the old plan. Pass the running
-  /// subscription as [replaces] to change between two different subscription products. The App Store does the
-  /// same on its own inside a subscription group.
+  /// both. [playReplacement] says how; without it Google credits what is left of the old plan. When the running
+  /// subscription belongs to another Google account the purchase fails with the code `other_store_account`. Pass the
+  /// running subscription as [replaces] to change between two different subscription products. The App Store does
+  /// the same on its own inside a subscription group.
   Future<PurchaseResult> purchase(Package package, {ResolvedDiscount? discount, ReplacementMode? playReplacement, Subscription? replaces}) async {
     final storeId = package.storeProductId(platform);
     if (storeId == null) {
@@ -364,7 +365,12 @@ class BillstratoPurchases {
   Future<ChangeSubscriptionParam?> _planChange(_StoreId to, CustomerInfo customer, ReplacementMode? mode, Subscription? replaces) async {
     final from = replaces == null ? to.product : _StoreId.parse(replaces.externalProductId, apple: false).product;
     final owned = (await _ownedPlayPurchases()).where((p) => p.productID == from && p.status == PurchaseStatus.purchased).firstOrNull;
-    if (owned == null) return null;
+    if (owned == null) {
+      // The customer's subscription belongs to another Google account: here it would be sold a second time.
+      final elsewhere = customer.subscriptions.any((s) => s.provider == 'play_store' && s.autoRenew && s.status != 'expired' && _StoreId.parse(s.externalProductId, apple: false).product == from);
+      if (elsewhere) throw BillstratoException('The subscription was bought with another Google account. Change it with that account.', status: 409, code: 'other_store_account');
+      return null;
+    }
     // The same plan again after a cancellation is an ordinary purchase to Google Play.
     final samePlan = replaces == null &&
         !owned.billingClientPurchase.isAutoRenewing &&

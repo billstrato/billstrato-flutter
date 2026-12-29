@@ -205,10 +205,10 @@ void main() {
     test('shows the prices of the base plans, not those of the offers', () async {
       final products = await purchases.storeProducts([monthly, yearly, pack, package('gone', 'subscription', android: 'app_gone:monthly')]);
       expect(store.asked.single, {'app_pro', 'credits_1000', 'app_gone'}, reason: 'Google Play knows no base plans here');
-      expect({for (final e in products.entries) e.key: e.value.price}, {'monthly': '11,99 €', 'yearly': '119,99 €', 'credits_1000': '4,99 €'});
-      expect(products['yearly']!.basePlanId, 'yearly');
-      expect(products['yearly']!.rawPrice, 119.99);
-      expect(products['yearly']!.currencyCode, 'EUR');
+      expect({for (final e in products.entries) e.key.identifier: e.value.price}, {'monthly': '11,99 €', 'yearly': '119,99 €', 'credits_1000': '4,99 €'});
+      expect(products[yearly]!.basePlanId, 'yearly');
+      expect(products[yearly]!.rawPrice, 119.99);
+      expect(products[yearly]!.currencyCode, 'EUR');
     });
 
     test('buys the base plan of the package and unlocks it before it is finished', () async {
@@ -287,6 +287,19 @@ void main() {
       await purchases.purchase(monthly);
       await purchases.purchase(yearly);
       expect([for (final p in store.bought.cast<GooglePlayPurchaseParam>()) p.changeSubscriptionParam?.oldPurchaseDetails.verificationData.serverVerificationData], [null, 'old']);
+    });
+
+    test('a subscription of another Google account is not sold a second time', () async {
+      subscriptions.add({'id': 's', 'provider': 'play_store', 'status': 'active', 'auto_renew': true, 'external_product_id': 'app_pro:monthly'});
+      final result = await purchases.purchase(yearly);
+      expect(result.outcome, PurchaseOutcome.failed);
+      expect((result.error as BillstratoException).code, 'other_store_account');
+      expect(store.bought, isEmpty);
+      store.onBuy = (_) {
+        store.updates.add([playPurchase('credits_1000', 'pack-1', renews: false)]);
+        return true;
+      };
+      expect((await purchases.purchase(pack)).outcome, PurchaseOutcome.purchased, reason: 'a top-up is no matter of it');
     });
 
     test('top-ups are consumed by the server', () async {
@@ -378,7 +391,7 @@ void main() {
       expect(store.consumed, [true], reason: 'anything else is an assertion error in the plugin');
       expect(store.bought.first.applicationUserName, customerId);
       expect(sent.map((s) => s.body['signed_transaction']), ['jws-app_pro.monthly', 'jws-credits_1000']);
-      expect((await purchases.storeProducts([monthly]))['monthly']!.price, '11,99 €');
+      expect((await purchases.storeProducts([monthly]))[monthly]!.price, '11,99 €');
     });
 
     test('closing the sheet leaves nothing to finish', () async {

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.6 (2026-12-29)
+
+- Maintenance release.
+
 ## 0.1.5 (2026-12-29)
 
 - Fixed: Google Play subscriptions could not be bought, because the base plan was part of the product id asked for. `purchase` now also picks the base plan of the package.

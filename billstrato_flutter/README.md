@@ -56,7 +56,7 @@ final offering = paywall.current!; // the default offering, changeable in the co
 final products = await purchases.storeProducts(offering.packages);
 
 for (final package in offering.packages) {
-  // products[package.identifier]?.price, package.product.name, package.interval, package.trialDays
+  // products[package]?.price, package.product.name, package.interval, package.trialDays
   // customer.canBuy(package): false when the product is only for customers with another entitlement (a top-up for
   // Pro). Do not offer it then: the App Store and Google Play would sell it anyway.
 }
@@ -85,6 +85,8 @@ The App Store changes between plans of one subscription group by itself. On Goog
 ```dart
 await purchases.purchase(yearly, playReplacement: ReplacementMode.chargeFullPrice);
 ```
+
+A running subscription that belongs to another Google account cannot be changed on this phone: `purchase` fails with the code `other_store_account` instead of selling a second one.
 
 ### Restore
 

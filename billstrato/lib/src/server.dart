@@ -138,11 +138,27 @@ class BillstratoServer {
   Future<({int balance, bool replayed})> addCredits(String appUserId, String entitlement, int amount, {required String idempotencyKey, String? note, DateTime? expiresAt}) =>
       adjustCredits(appUserId, entitlement, amount.abs(), idempotencyKey: idempotencyKey, note: note, expiresAt: expiresAt);
 
-  /// Starts a hosted checkout; redirect to [Checkout.url].
+  /// Starts a hosted checkout; redirect to [Checkout.url]. [eligibilityChecked]: your server has checked itself that
+  /// this customer may buy products with `requires_entitlement`, for example because it gave them the plan.
   Future<Checkout> createCheckout(String appUserId,
-          {required List<Map<String, Object?>> items, required String successUrl, required String cancelUrl, String provider = 'auto', String? discountCode, Map<String, Object?>? metadata}) async =>
+          {required List<Map<String, Object?>> items,
+          required String successUrl,
+          required String cancelUrl,
+          String provider = 'auto',
+          String? discountCode,
+          Map<String, Object?>? metadata,
+          bool? eligibilityChecked}) async =>
       Checkout.fromJson(await _t.request<Map<String, Object?>>('POST', '/checkout/create',
-          body: {'app_user_id': appUserId, 'provider': provider, 'items': items, 'success_url': successUrl, 'cancel_url': cancelUrl, 'discount_code': discountCode, 'metadata': metadata},
+          body: {
+            'app_user_id': appUserId,
+            'provider': provider,
+            'items': items,
+            'success_url': successUrl,
+            'cancel_url': cancelUrl,
+            'discount_code': discountCode,
+            'metadata': metadata,
+            'eligibility_checked': eligibilityChecked
+          },
           idempotent: true));
 
   /// One link where the customer manages the subscription at whoever bills them.

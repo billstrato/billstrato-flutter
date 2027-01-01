@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.8 (2027-01-01)
+
+- `BillstratoServer.createCheckout` takes `eligibilityChecked`: your server vouches that this customer may buy products with `requires_entitlement`, e.g. because it gave them the plan itself.
+
 ## 0.1.7 (2026-12-29)
 
 - Event type `subscription.price_change_reminder`: a week before an increase the customer has not answered. All price change events carry `customer`.
